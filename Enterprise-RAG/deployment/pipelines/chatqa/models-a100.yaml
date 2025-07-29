@@ -1,0 +1,24 @@
+# Model configurations optimized for A100 80GB
+
+models:
+  # Large models that fit well on A100 80GB
+  llama2-70b:
+    name: "meta-llama/Llama-2-70b-chat-hf"
+    max_model_len: 4096
+    gpu_memory_utilization: 0.90
+    tensor_parallel_size: 1
+    
+  mixtral-8x7b:
+    name: "mistralai/Mixtral-8x7B-Instruct-v0.1"
+    max_model_len: 32768
+    gpu_memory_utilization: 0.85
+    tensor_parallel_size: 1
+    
+  codellama-34b:
+    name: "codellama/CodeLlama-34b-Instruct-hf"
+    max_model_len: 16384
+    gpu_memory_utilization: 0.80
+    tensor_parallel_size: 1
+
+# Default model selection
+default_model: "mixtral-8x7b"

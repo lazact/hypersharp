@@ -1,0 +1,35 @@
+# Copyright (C) 2024-2025 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+# GPU pipeline configuration optimized for A100 80GB
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pipeline-config-gpu-a100
+  namespace: chatqa
+data:
+  # A100 80GB specific settings
+  VLLM_GPU_MEMORY_UTILIZATION: "0.95"  # Use 95% of 80GB (76GB usable)
+  CUDA_VISIBLE_DEVICES: "0"
+  VLLM_WORKER_MULTIPROC_METHOD: "spawn"
+  VLLM_ENGINE_USE_RAY: "false"
+  
+  # A100-optimized settings
+  VLLM_USE_MODELSCOPE: "false"
+  VLLM_ATTENTION_BACKEND: "FLASHINFER"  # Better for A100
+  VLLM_KV_CACHE_DTYPE: "fp8"  # Use FP8 for larger context on A100
+  
+  # Model loading optimizations
+  VLLM_LOAD_FORMAT: "auto"
+  VLLM_MAX_MODEL_LEN: "32768"  # Large context length for A100 80GB
+  VLLM_MAX_NUM_BATCHED_TOKENS: "8192"
+  VLLM_MAX_NUM_SEQS: "256"
+  
+  # AMD EPYC CPU optimizations
+  OMP_NUM_THREADS: "12"  # Half of available cores
+  VLLM_CPU_OMP_THREADS_BIND: "0-11"  # Bind to first 12 cores
+  
+  # Memory optimizations for 220GB system RAM
+  VLLM_SWAP_SPACE: "16"  # 16GB swap space
+  VLLM_CPU_OFFLOAD_GB: "0"  # Keep everything in GPU memory when possible
