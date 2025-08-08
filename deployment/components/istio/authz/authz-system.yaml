@@ -1,0 +1,20 @@
+# Copyright (C) 2024-2025 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: auth-system-gmc-controller
+  namespace: system
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gmc
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        notPrincipals:
+        - cluster.local/ns/auth-apisix/sa/auth-apisix
+        - cluster.local/ns/system/sa/gmc-controller  # Add GMC controller service account
+        - cluster.local/ns/kube-system/sa/default    # Allow system operations

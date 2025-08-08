@@ -1,0 +1,31 @@
+# Copyright (C) 2024-2025 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+ 
+---
+- name: Ensure pipelines variable is defined
+  ansible.builtin.set_fact:
+    pipelines: "{{ pipelines | default({}) }}"
+  tags:
+    - install
+ 
+- name: Get namespace for pipeline
+  ansible.builtin.set_fact:
+    pipeline_namespaces:
+      - "{{ pipelines.type | default('chatqa') }}"
+  when: pipelines is defined and pipelines.type is defined
+  tags:
+    - install
+ 
+- name: Set default pipeline namespace if not found
+  ansible.builtin.set_fact:
+    pipeline_namespaces:
+      - "chatqa"
+  when: pipeline_namespaces is not defined
+  tags:
+    - install
+ 
+- name: Display pipeline namespaces
+  ansible.builtin.debug:
+    msg: "Pipeline namespaces: {{ pipeline_namespaces }}"
+  tags:
+    - install

@@ -1,0 +1,89 @@
+# Copyright (C) 2024-2025 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+---
+#- name: Set up port forwarding for Keycloak service
+#  ansible.builtin.command: >
+#    kubectl port-forward pod/keycloak-0 -n {{ keycloak.namespace }} 1234:80
+#  timeout: 30
+#  async: 180
+#  poll: 0
+#  register: port_forward_job
+#  environment:
+#    KUBECONFIG: "{{ kubeconfig }}"
+#  tags:
+#    - install
+#
+#- name: Wait for port forwarding to be established
+#  ansible.builtin.wait_for:
+#    port: 1234
+#    host: localhost
+#    delay: 5
+#    timeout: 60
+#  tags:
+#    - install
+- name: Check if Keycloak pod is Ready and Running
+  ansible.builtin.shell: >
+    kubectl get pod keycloak-0 -n {{ keycloak.namespace }} -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}'
+  register: keycloak_status
+#  environment:
+#    KUBECONFIG: "{{ kubeconfig }}"
+  changed_when: false
+  tags:
+    - install
+
+- name: Debug pod readiness status
+  ansible.builtin.debug:
+    msg: "Keycloak pod ready status: {{ keycloak_status.stdout }}"
+  tags:
+    - install
+
+- name: Set up port forwarding for Keycloak service
+  ansible.builtin.command: >
+    kubectl port-forward pod/keycloak-0 -n {{ keycloak.namespace }} 1234:80
+  timeout: 30
+  async: 180
+  poll: 0
+  register: port_forward_job
+  #environment:
+  #  KUBECONFIG: "{{ kubeconfig }}"
+  tags:
+    - install
+
+#- name: Wait for port forwarding to be established
+#  ansible.builtin.wait_for:
+#    port: 1234
+#    host: localhost
+#    delay: 5
+#    timeout: 60
+#  tags:
+#    - install
+
+- name: Log that port forwarding should be up
+  ansible.builtin.debug:
+    msg: >
+      Port forwarding to Keycloak pod is now active at http://localhost:1234,
+      forwarding to pod/keycloak-0:80
+  tags:
+    - install
+
+#- name: Initial keycloak configuration
+ # ansible.builtin.command: >
+   # bash {{ role_path }}/files/keycloak_configurator.sh {{ KEYCLOAK_REALM_ADMIN_PASSWORD }} {{ edp.minio.domainName }}
+  #environment:
+ #   OIDC_ENDPOINT: "{{ keycloak.oidc.endpoint | default('') }}"
+#    OIDC_ALIAS: "{{ keycloak.oidc.alias | default('') }}"
+#    OIDC_CLIENT_ID: "{{ keycloak.oidc.client_id | default('') }}"
+#    OIDC_CLIENT_SECRET: "{{ keycloak.oidc.client_secret | default('') }}"
+#    OIDC_ADMIN_GID: "{{ keycloak.oidc.admin_gid | default('') }}"
+#    OIDC_USER_GID: "{{ keycloak.oidc.user_gid | default('') }}"
+#  no_log: "{{ secure_logs }}"
+#  tags:
+#    - install
+
+#- name: Stop port forwarding
+#  ansible.builtin.command: >
+#    pkill -f "kubectl port-forward pod/keycloak-0 -n {{ keycloak.namespace }} 1234:80"
+#  tags:
+#    - install
+#

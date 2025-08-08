@@ -1,0 +1,106 @@
+# Copyright (C) 2024 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+modelConfigs:
+  generic-base-gpu: &generic_base_gpu
+    configMapValues:
+      VLLM_SKIP_WARMUP: "false"
+      VLLM_GPU_MEMORY_UTILIZATION: "0.9"
+      VLLM_DTYPE: "bfloat16"
+      VLLM_MAX_NUM_SEQS: "512"
+      VLLM_TP_SIZE: "1"
+      VLLM_PP_SIZE: "1"
+      VLLM_MAX_MODEL_LEN: "8192"
+      CUDA_VISIBLE_DEVICES: "0"
+    extraCmdArgs:
+      - "--device"
+      - "cuda"
+      - "--pipeline-parallel-size"
+      - "$(VLLM_PP_SIZE)"
+      - "--tensor-parallel-size"
+      - "$(VLLM_TP_SIZE)"
+      - "--dtype"
+      - "$(VLLM_DTYPE)"
+      - "--max_model_len"
+      - "$(VLLM_MAX_MODEL_LEN)"
+      - "--max-num-seqs"
+      - "$(VLLM_MAX_NUM_SEQS)"
+      - "--gpu-memory-utilization"
+      - "$(VLLM_GPU_MEMORY_UTILIZATION)"
+      - "--disable-log-requests"
+      - "--download-dir"
+      - "/data"
+    tensor_parallel_size: "1"
+
+  generic-base-awq-gpu: &generic_base_awq_gpu
+    configMapValues:
+      VLLM_SKIP_WARMUP: "false"
+      VLLM_GPU_MEMORY_UTILIZATION: "0.9"
+      VLLM_DTYPE: "bfloat16"
+      VLLM_MAX_NUM_SEQS: "512"
+      VLLM_TP_SIZE: "1"
+      VLLM_PP_SIZE: "1"
+      VLLM_MAX_MODEL_LEN: "8192"
+      CUDA_VISIBLE_DEVICES: "0"
+    extraCmdArgs:
+      - "--device"
+      - "cuda"
+      - "--pipeline-parallel-size"
+      - "$(VLLM_PP_SIZE)"
+      - "--tensor-parallel-size"
+      - "$(VLLM_TP_SIZE)"
+      - "--dtype"
+      - "$(VLLM_DTYPE)"
+      - "--max_model_len"
+      - "$(VLLM_MAX_MODEL_LEN)"
+      - "--max-num-seqs"
+      - "$(VLLM_MAX_NUM_SEQS)"
+      - "--gpu-memory-utilization"
+      - "$(VLLM_GPU_MEMORY_UTILIZATION)"
+      - "--disable-log-requests"
+      - "--download-dir"
+      - "/data"
+      - "--quantization"
+      - "awq"
+    tensor_parallel_size: "1"
+
+  "TechxGenus/Meta-Llama-3-8B-Instruct-AWQ":
+    <<: *generic_base_awq_gpu
+
+  "solidrust/Llama-3-13B-Instruct-v0.1-AWQ":
+    <<: *generic_base_awq_gpu
+
+  "mistralai/Mixtral-8x7B-Instruct-v0.1":
+    <<: *generic_base_gpu
+    configMapValues:
+      VLLM_SKIP_WARMUP: "false"
+      VLLM_GPU_MEMORY_UTILIZATION: "0.95"
+      VLLM_DTYPE: "bfloat16"
+      VLLM_MAX_NUM_SEQS: "256"
+      VLLM_TP_SIZE: "1"
+      VLLM_PP_SIZE: "1"
+      VLLM_MAX_MODEL_LEN: "4096"
+      CUDA_VISIBLE_DEVICES: "0"
+
+  "meta-llama/Llama-3.1-8B-Instruct":
+    <<: *generic_base_gpu
+
+  "Intel/neural-chat-7b-v3-3":
+    <<: *generic_base_gpu
+
+defaultModelConfigs:
+  configMapValues:
+    VLLM_GPU_MEMORY_UTILIZATION: "0.9"
+    VLLM_DTYPE: "bfloat16"
+    CUDA_VISIBLE_DEVICES: "0"
+  extraCmdArgs:
+    - "--device"
+    - "cuda"
+    - "--dtype"
+    - "bfloat16"
+    - "--max-model-len"
+    - "8192"
+    - "--gpu-memory-utilization"
+    - "0.9"
+  modelChatTemplate: ""
+  tensor_parallel_size: "1"
